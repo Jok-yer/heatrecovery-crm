@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Журнал змін{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-semibold">Журнал змін</h1>
+
+<form method="get" class="mt-4 flex flex-wrap items-end gap-3 text-sm">
+  <label class="block">Джерело
+    <select name="source" class="mt-1 block rounded border border-slate-300 px-2 py-1">
+      <option value="">усі</option>
+      {% for value, label in sources %}
+      <option value="{{ value }}"{% if current.source == value %} selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label class="block">Хто
+    <select name="user" class="mt-1 block rounded border border-slate-300 px-2 py-1">
+      <option value="">усі</option>
+      {% for u in users %}
+      <option value="{{ u.pk }}"{% if current.user == u.pk|stringformat:"s" %} selected{% endif %}>{{ u.get_username }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label class="block">Тип об'єкта
+    <select name="model" class="mt-1 block rounded border border-slate-300 px-2 py-1">
+      <option value="">усі</option>
+      {% for ct in models %}
+      <option value="{{ ct.pk }}"{% if current.model == ct.pk|stringformat:"s" %} selected{% endif %}>{{ ct.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label class="block">Пошук
+    <input type="search" name="q" value="{{ current.q }}" placeholder="об'єкт, поле, причина"
+           class="mt-1 block rounded border border-slate-300 px-2 py-1">
+  </label>
+  <button type="submit" class="rounded bg-slate-900 px-3 py-1.5 text-white hover:bg-slate-700">Показати</button>
+  <a href="{% url 'audit_log' %}" class="px-2 py-1.5 text-slate-600 hover:underline">Скинути</a>
+</form>
+
+<div class="mt-6 overflow-x-auto rounded-lg border border-slate-200 bg-white">
+  <table class="min-w-full text-sm">
+    <thead class="bg-slate-50 text-left text-slate-600">
+      <tr>
+        <th class="px-3 py-2">Коли</th>
+        <th class="px-3 py-2">Об'єкт</th>
+        <th class="px-3 py-2">Поле</th>
+        <th class="px-3 py-2">Було</th>
+        <th class="px-3 py-2">Стало</th>
+        <th class="px-3 py-2">Хто</th>
+        <th class="px-3 py-2">Джерело</th>
+        <th class="px-3 py-2">Причина</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for e in entries %}
+      <tr class="border-t border-slate-100 align-top">
+        <td class="whitespace-nowrap px-3 py-2">{{ e.at|date:"d.m.Y H:i" }}</td>
+        <td class="px-3 py-2"><span class="text-slate-500">{{ e.content_type.name }}</span> {{ e.object_repr }}</td>
+        <td class="px-3 py-2">{{ e.field_label }}</td>
+        <td class="px-3 py-2">{{ e.old_display }}</td>
+        <td class="px-3 py-2">{{ e.new_display }}</td>
+        <td class="px-3 py-2">{% if e.user %}{{ e.user.get_username }}{% else %}—{% endif %}</td>
+        <td class="px-3 py-2">{{ e.get_source_display }}</td>
+        <td class="px-3 py-2">{{ e.reason }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="8" class="px-3 py-6 text-center text-slate-500">Записів немає.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if is_paginated %}
+<nav class="mt-4 flex items-center gap-3 text-sm">
+  {% if page_obj.has_previous %}
+  <a href="{% querystring page=page_obj.previous_page_number %}" class="rounded bg-slate-100 px-3 py-1 hover:bg-slate-200">← Назад</a>
+  {% endif %}
+  <span>Сторінка {{ page_obj.number }} з {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}
+  <a href="{% querystring page=page_obj.next_page_number %}" class="rounded bg-slate-100 px-3 py-1 hover:bg-slate-200">Далі →</a>
+  {% endif %}
+</nav>
+{% endif %}
+{% endblock %}

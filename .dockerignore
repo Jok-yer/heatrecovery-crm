@@ -1,0 +1,14 @@
+.env
+.venv
+.git
+.github
+bin
+staticfiles
+static/css/app.css
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+.coverage
+htmlcov
+tests

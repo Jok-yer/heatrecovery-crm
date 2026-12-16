@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Вхід{% endblock %}
+{% block content %}
+<div class="mx-auto mt-12 max-w-sm rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+  <h1 class="text-xl font-semibold">Вхід до CRM</h1>
+  <form method="post" class="mt-4 space-y-4">
+    {% csrf_token %}
+    {% if form.errors %}
+    <p class="rounded bg-red-50 px-3 py-2 text-sm text-red-700">Невірний логін або пароль.</p>
+    {% endif %}
+    <label class="block text-sm">Логін
+      <input type="text" name="username" autofocus required autocomplete="username"
+             class="mt-1 w-full rounded border border-slate-300 px-3 py-2">
+    </label>
+    <label class="block text-sm">Пароль
+      <input type="password" name="password" required autocomplete="current-password"
+             class="mt-1 w-full rounded border border-slate-300 px-3 py-2">
+    </label>
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit" class="w-full rounded bg-slate-900 px-3 py-2 text-white hover:bg-slate-700">Увійти</button>
+  </form>
+</div>
+{% endblock %}

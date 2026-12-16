@@ -1,0 +1,6 @@
+# SITE_ADDRESS=localhost -> Caddy issues an internal (self-signed) certificate.
+# Public HTTPS (a real domain + Let's Encrypt) comes later: set SITE_ADDRESS=crm.example.com.
+{$SITE_ADDRESS:localhost} {
+	encode gzip
+	reverse_proxy web:8000
+}
