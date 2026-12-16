@@ -11,6 +11,8 @@ External APIs are called only from Celery tasks: the «Перевірити пі
 task with the account's primary key and the page polls the stored result via HTMX.
 """
 
+import logging
+
 from django.contrib import messages
 from django.http import HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
@@ -52,6 +54,12 @@ ACCOUNT_KINDS = {
         "missing_secret": "Спершу збережіть API-ключ Нової пошти.",
     },
 }
+
+logger = logging.getLogger(__name__)
+
+QUEUE_DOWN_MESSAGE = (
+    "Черга фонових задач недоступна. Перевірте, що запущені worker і redis, і спробуйте ще раз."
+)
 
 
 def _entity(request, pk) -> LegalEntity:
@@ -175,7 +183,11 @@ def check_connection(request, pk, kind):
     else:
         account.mark_check_pending()
         # Only the primary key goes to the broker; the task reads the key from the DB.
-        conf["task"].delay(account.pk)
+        try:
+            conf["task"].delay(account.pk)
+        except Exception:  # broker down or misconfigured: show it instead of a silent 500
+            logger.exception("Could not enqueue the connection check task")
+            account.record_check(CheckResult.error(QUEUE_DOWN_MESSAGE, kind="config"))
     if request.headers.get("HX-Request"):
         account.refresh_from_db()
         return _render_check(request, entity, account, kind)

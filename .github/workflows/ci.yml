@@ -53,8 +53,30 @@ jobs:
       - run: pytest --cov
 
   image:
-    # Збирає Docker-образ, щоб помилка збирання не дійшла до сервера.
+    # Збирає образи й піднімає весь стек: помилка збирання чи запуску не має дійти до сервера.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -t crm:ci .
+      - name: Тимчасовий .env з випадковими ключами (лише для CI)
+        run: |
+          python3 - <<'PY'
+          import base64, os, secrets
+          text = open(".env.example").read()
+          password = secrets.token_urlsafe(18)
+          text = text.replace("SECRET_KEY=change-me", "SECRET_KEY=" + secrets.token_urlsafe(48))
+          text = text.replace(
+              "FIELD_ENCRYPTION_KEY=change-me",
+              "FIELD_ENCRYPTION_KEY=" + base64.urlsafe_b64encode(os.urandom(32)).decode(),
+          )
+          text = text.replace("POSTGRES_PASSWORD=change-me", "POSTGRES_PASSWORD=" + password)
+          text = text.replace("crm:change-me@", "crm:" + password + "@")
+          open(".env", "w").write(text)
+          PY
+      - name: Запуск усіх сервісів і очікування, доки стануть healthy
+        run: docker compose up -d --build --wait --wait-timeout 240
+      - name: Worker виконує задачу
+        run: |
+          docker compose exec -T web python manage.py shell -c "from apps.core.tasks import ping; print(ping.delay().get(timeout=30))"
+      - name: Журнали у разі помилки
+        if: failure()
+        run: docker compose ps && docker compose logs --no-color --tail 80
