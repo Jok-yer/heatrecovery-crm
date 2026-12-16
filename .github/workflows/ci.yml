@@ -51,3 +51,10 @@ jobs:
       - run: ruff format --check .
       - run: python manage.py makemigrations --check --dry-run
       - run: pytest --cov
+
+  image:
+    # Збирає Docker-образ, щоб помилка збирання не дійшла до сервера.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t crm:ci .
