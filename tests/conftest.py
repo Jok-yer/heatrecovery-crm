@@ -147,3 +147,14 @@ def no_sleep(monkeypatch):
     delays: list[float] = []
     monkeypatch.setattr(http, "_sleep", delays.append)
     return delays
+
+
+# --- Stage 2: catalog ----------------------------------------------------------------------
+
+
+def make_product(external_id="p1", **overrides):
+    from apps.catalog.models import Product
+
+    values = {"external_id": external_id, "name": f"Товар {external_id}", "price": "100.00"}
+    values.update(overrides)
+    return Product.objects.create(**values)

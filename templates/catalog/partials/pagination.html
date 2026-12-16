@@ -1,0 +1,7 @@
+{% if page.paginator.num_pages > 1 %}
+<nav class="mt-4 flex items-center gap-3 text-sm">
+  {% if page.has_previous %}<a href="?{{ qs_without_page }}{% if qs_without_page %}&{% endif %}page={{ page.previous_page_number }}" class="rounded bg-slate-100 px-3 py-1 hover:bg-slate-200">← Назад</a>{% endif %}
+  <span class="text-slate-600">Сторінка {{ page.number }} з {{ page.paginator.num_pages }} · усього {{ page.paginator.count }}</span>
+  {% if page.has_next %}<a href="?{{ qs_without_page }}{% if qs_without_page %}&{% endif %}page={{ page.next_page_number }}" class="rounded bg-slate-100 px-3 py-1 hover:bg-slate-200">Далі →</a>{% endif %}
+</nav>
+{% endif %}

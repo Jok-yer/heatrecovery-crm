@@ -19,8 +19,8 @@ from apps.core.roles import Role
 C = Capability
 EXPECTED = {
     Role.OWNER: set(Capability),
-    Role.ACCOUNTANT: {C.VIEW_COST, C.VIEW_REPORTS},
-    Role.MANAGER: set(),
+    Role.ACCOUNTANT: {C.VIEW_COST, C.VIEW_REPORTS, C.IMPORT_COST},
+    Role.MANAGER: {C.MANAGE_CUSTOMERS},
 }
 
 

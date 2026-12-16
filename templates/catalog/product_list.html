@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Товари{% endblock %}
+{% block content %}
+<div class="flex items-center justify-between">
+  <h1 class="text-2xl font-semibold">Товари</h1>
+  {% if can_import_cost %}<a href="{% url 'catalog:cost_import' %}" class="rounded bg-slate-100 px-3 py-1.5 text-sm hover:bg-slate-200">Імпорт собівартості</a>{% endif %}
+</div>
+<form method="get" class="mt-4 flex flex-wrap items-end gap-3 rounded-lg border border-slate-200 bg-white p-3 text-sm">
+  <label>Пошук<br><input type="search" name="q" value="{{ q }}" placeholder="Назва або артикул" class="w-64 rounded border border-slate-300 px-2 py-1"></label>
+  <label>Категорія<br><select name="category" class="rounded border border-slate-300 px-2 py-1"><option value="">Усі</option>
+    {% for c in categories %}<option value="{{ c.pk }}"{% if category and category.pk == c.pk %} selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></label>
+  <label>Бренд<br><select name="brand" class="rounded border border-slate-300 px-2 py-1"><option value="">Усі</option>
+    {% for b in brands %}<option value="{{ b.pk }}"{% if brand_id == b.pk %} selected{% endif %}>{{ b.name }}</option>{% endfor %}</select></label>
+  <label>Наявність<br><select name="available" class="rounded border border-slate-300 px-2 py-1">
+    <option value="">Усі</option><option value="yes"{% if available == "yes" %} selected{% endif %}>В наявності</option><option value="no"{% if available == "no" %} selected{% endif %}>Немає в наявності</option></select></label>
+  <label>Стан<br><select name="active" class="rounded border border-slate-300 px-2 py-1">
+    <option value="yes"{% if active == "yes" %} selected{% endif %}>Активні</option><option value="no"{% if active == "no" %} selected{% endif %}>Вимкнені (немає у фіді)</option><option value="all"{% if active == "all" %} selected{% endif %}>Усі</option></select></label>
+  <label>Сортування<br><select name="sort" class="rounded border border-slate-300 px-2 py-1">
+    <option value="name"{% if sort == "name" %} selected{% endif %}>Назва А→Я</option><option value="-name"{% if sort == "-name" %} selected{% endif %}>Назва Я→А</option>
+    <option value="price"{% if sort == "price" %} selected{% endif %}>Ціна ↑</option><option value="-price"{% if sort == "-price" %} selected{% endif %}>Ціна ↓</option>
+    <option value="sku"{% if sort == "sku" %} selected{% endif %}>Артикул</option><option value="stock"{% if sort == "stock" %} selected{% endif %}>Залишок</option>
+    {% if show_cost %}<option value="-margin"{% if sort == "-margin" %} selected{% endif %}>Маржа ↓</option><option value="margin"{% if sort == "margin" %} selected{% endif %}>Маржа ↑</option><option value="cost"{% if sort == "cost" %} selected{% endif %}>Собівартість ↑</option><option value="-cost"{% if sort == "-cost" %} selected{% endif %}>Собівартість ↓</option>{% endif %}</select></label>
+  <button type="submit" class="rounded bg-slate-900 px-3 py-1.5 text-white hover:bg-slate-700">Застосувати</button>
+</form>
+
+<div class="mt-4 overflow-x-auto rounded-lg border border-slate-200 bg-white">
+  <table class="min-w-full text-sm">
+    <thead class="bg-slate-50 text-left text-slate-600"><tr>
+      <th class="px-3 py-2">Артикул</th><th class="px-3 py-2">Назва</th><th class="px-3 py-2">Категорія</th><th class="px-3 py-2">Бренд</th>
+      <th class="px-3 py-2 text-right">Ціна, грн</th>
+      {% if show_cost %}<th class="px-3 py-2 text-right">Собівартість</th><th class="px-3 py-2 text-right">Маржа</th>{% endif %}
+      <th class="px-3 py-2">Наявність</th>
+    </tr></thead>
+    <tbody>
+      {% for p in page %}
+      <tr class="border-t border-slate-100 align-top{% if not p.active %} text-slate-400{% endif %}">
+        <td class="px-3 py-2 font-mono">{{ p.sku|default:"—" }}</td>
+        <td class="px-3 py-2"><a href="{% url 'catalog:product_detail' p.pk %}" class="underline">{{ p.display_name }}</a>{% if not p.active %} <span class="text-xs">(вимкнено)</span>{% endif %}</td>
+        <td class="px-3 py-2">{{ p.category.name|default:"—" }}</td>
+        <td class="px-3 py-2">{{ p.brand.name|default:"—" }}</td>
+        <td class="px-3 py-2 text-right">{{ p.price }}</td>
+        {% if show_cost %}
+        <td class="px-3 py-2 text-right">{{ p.cost|default_if_none:"—" }}</td>
+        <td class="px-3 py-2 text-right">{% if p.margin is not None %}{{ p.margin }} ({{ p.margin_percent }}%){% else %}—{% endif %}</td>
+        {% endif %}
+        <td class="px-3 py-2">{% if p.available %}є{% if p.stock_quantity %} ({{ p.stock_quantity }}){% endif %}{% else %}немає{% endif %}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="8" class="px-3 py-6 text-center text-slate-500">Товарів не знайдено. Власник може завантажити каталог на сторінці «Каталог».</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "catalog/partials/pagination.html" %}
+{% endblock %}

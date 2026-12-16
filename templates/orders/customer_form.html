@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{% if customer %}Клієнт{% else %}Новий клієнт{% endif %}{% endblock %}
+{% block content %}
+<p class="text-sm"><a href="{% url 'orders:customer_list' %}" class="text-slate-600 underline">← Клієнти</a></p>
+<h1 class="mt-2 text-2xl font-semibold">{% if customer %}Клієнт{% else %}Новий клієнт{% endif %}</h1>
+<form method="post" class="mt-6 max-w-xl space-y-4 rounded-lg border border-slate-200 bg-white p-6" novalidate>
+  {% csrf_token %}
+  {% include "entities/partials/form_fields.html" %}
+  <button type="submit" class="rounded bg-slate-900 px-4 py-2 text-white hover:bg-slate-700">Зберегти</button>
+</form>
+{% endblock %}
