@@ -1,0 +1,38 @@
+{
+  "success": true,
+  "data": [
+    {
+      "Description": "ТОВ ТЕСТОВИЙ ВІДПРАВНИК",
+      "Ref": "00000000-0000-0000-0000-00000000a001",
+      "City": "00000000-0000-0000-0000-00000000c001",
+      "Counterparty": "00000000-0000-0000-0000-00000000a001",
+      "FirstName": "",
+      "LastName": "",
+      "MiddleName": "",
+      "OwnershipFormRef": "00000000-0000-0000-0000-00000000f001",
+      "OwnershipFormDescription": "ТОВ",
+      "EDRPOU": "11111118",
+      "CounterpartyType": "Organization"
+    },
+    {
+      "Description": "Приватна особа",
+      "Ref": "00000000-0000-0000-0000-00000000a002",
+      "City": "",
+      "Counterparty": "00000000-0000-0000-0000-00000000a002",
+      "FirstName": "",
+      "LastName": "",
+      "MiddleName": "",
+      "OwnershipFormRef": "",
+      "OwnershipFormDescription": "",
+      "EDRPOU": "",
+      "CounterpartyType": "PrivatePerson"
+    }
+  ],
+  "errors": [],
+  "warnings": [],
+  "info": {"totalCount": 2},
+  "messageCodes": [],
+  "errorCodes": [],
+  "warningCodes": [],
+  "infoCodes": []
+}

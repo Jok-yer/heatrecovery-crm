@@ -1,0 +1,24 @@
+{
+  "ver": 6,
+  "source": "test",
+  "device": "test-device",
+  "tag": "",
+  "dt": "20261216120000",
+  "res": 0,
+  "res_action": 0,
+  "errortxt": "",
+  "error_extra": null,
+  "warnings": [],
+  "task": 18,
+  "info": {
+    "edrpou": "11111118",
+    "fisid": "4000000001",
+    "isFis": 1,
+    "shift_status": 0,
+    "shift_dt": "",
+    "shift_id": "",
+    "online_status": 0,
+    "sign_status": -1,
+    "safe": 0
+  }
+}

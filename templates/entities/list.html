@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Юрособи{% endblock %}
+{% block content %}
+<div class="flex items-center justify-between">
+  <h1 class="text-2xl font-semibold">Юрособи</h1>
+  <a href="{% url 'entities:create' %}" class="rounded bg-slate-900 px-3 py-1.5 text-sm text-white hover:bg-slate-700">Додати юрособу</a>
+</div>
+<p class="mt-2 text-sm text-slate-600">Кожне замовлення належить одній юрособі; чек і ТТН ідуть з її каси та її кабінету Нової пошти.</p>
+
+<div class="mt-6 overflow-x-auto rounded-lg border border-slate-200 bg-white">
+  <table class="min-w-full text-sm">
+    <thead class="bg-slate-50 text-left text-slate-600">
+      <tr>
+        <th class="px-3 py-2">Назва</th>
+        <th class="px-3 py-2">Тип</th>
+        <th class="px-3 py-2">ЄДРПОУ / РНОКПП</th>
+        <th class="px-3 py-2">ПДВ</th>
+        <th class="px-3 py-2">Стан</th>
+        {% if show_accounts %}
+        <th class="px-3 py-2">Вчасно.Каса</th>
+        <th class="px-3 py-2">Нова пошта</th>
+        {% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      {% with e=row.entity %}
+      <tr class="border-t border-slate-100 align-top">
+        <td class="px-3 py-2"><a href="{% url 'entities:edit' e.pk %}" class="font-medium underline">{{ e.name }}</a>
+          {% if e.is_default %}<span class="ml-1 rounded bg-sky-100 px-1.5 py-0.5 text-xs text-sky-800">за замовчуванням</span>{% endif %}</td>
+        <td class="px-3 py-2">{{ e.get_type_display }}{% if e.fop_group %}, {{ e.get_fop_group_display }}{% endif %}</td>
+        <td class="px-3 py-2 font-mono">{{ e.edrpou_or_rnokpp }}</td>
+        <td class="px-3 py-2">{{ e.vat_payer|yesno:"так,ні" }}</td>
+        <td class="px-3 py-2">{% if e.active %}активна{% else %}<span class="text-slate-500">неактивна</span>{% endif %}</td>
+        {% if show_accounts %}
+        <td class="px-3 py-2"><a href="{% url 'entities:kasa' e.pk %}" class="underline">{% if row.kasa %}{{ row.kasa.get_last_check_status_display }}{% else %}не налаштовано{% endif %}</a></td>
+        <td class="px-3 py-2"><a href="{% url 'entities:novaposhta' e.pk %}" class="underline">{% if row.np %}{{ row.np.get_last_check_status_display }}{% else %}не налаштовано{% endif %}</a></td>
+        {% endif %}
+      </tr>
+      {% endwith %}
+      {% empty %}
+      <tr><td colspan="7" class="px-3 py-6 text-center text-slate-500">Юросіб ще немає. Додайте першу — вона стане юрособою за замовчуванням.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

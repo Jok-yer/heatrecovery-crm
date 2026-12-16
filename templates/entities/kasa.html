@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Вчасно.Каса · {{ entity.name }}{% endblock %}
+{% block content %}
+{% include "entities/partials/account_page.html" with heading="Вчасно.Каса" noun="токен" saved=account.has_token updated_at=account.token_updated_at check_hint="Запитує статус пРРО (задача 18): без звернення до ДПС і без створення чеків." %}
+{% endblock %}

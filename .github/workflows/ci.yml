@@ -36,7 +36,8 @@ jobs:
       ALLOWED_HOSTS: testserver,localhost
       DATABASE_URL: postgres://crm:crm@localhost:5432/crm
       REDIS_URL: redis://localhost:6379/0
-      FIELD_ENCRYPTION_KEY: ci-only-not-a-real-key
+      # Throwaway Fernet key generated for CI only; never used anywhere else.
+      FIELD_ENCRYPTION_KEY: hO7d6Z29kD-b3NwdNlPu2Xz__-H9GgTrWcDlUkTQp7o=
       SECURE_COOKIES: "False"
     steps:
       - uses: actions/checkout@v4

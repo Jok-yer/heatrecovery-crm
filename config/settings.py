@@ -5,6 +5,8 @@ from pathlib import Path
 import environ
 from django.core.exceptions import ImproperlyConfigured
 
+from apps.core.encryption import EncryptionKeyError, parse_fernet_keys
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 env = environ.Env(DEBUG=(bool, False))
@@ -15,7 +17,8 @@ environ.Env.read_env(BASE_DIR / ".env")
 SECRET_KEY = env("SECRET_KEY")
 DATABASES = {"default": env.db("DATABASE_URL")}
 REDIS_URL = env("REDIS_URL")
-# Fernet key for encrypting API tokens in the DB (used from stage 1).
+# Fernet key(s) for encrypting API tokens in the DB. Comma-separated list: the first key
+# encrypts, all keys decrypt (rotation, see apps/core/encryption.py).
 FIELD_ENCRYPTION_KEY = env("FIELD_ENCRYPTION_KEY")
 
 # Refuse to start with the placeholders from .env.example.
@@ -23,6 +26,10 @@ _PLACEHOLDERS = {"", "change-me"}
 for _name in ("SECRET_KEY", "FIELD_ENCRYPTION_KEY"):
     if globals()[_name].strip() in _PLACEHOLDERS:
         raise ImproperlyConfigured(f"{_name} is not set (placeholder value); see .env.example")
+try:
+    FIELD_ENCRYPTION_KEYS = parse_fernet_keys(FIELD_ENCRYPTION_KEY)
+except EncryptionKeyError as _exc:
+    raise ImproperlyConfigured(str(_exc)) from None
 
 DEBUG = env("DEBUG")
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS")
@@ -166,6 +173,10 @@ LOGGING = {
     "loggers": {
         "django": {"handlers": ["console"], "level": "INFO", "propagate": False},
         "django.server": {"handlers": ["console"], "level": "INFO", "propagate": False},
+        # HTTP client internals: never log request headers/bodies (NP puts apiKey in the body,
+        # Вчасно.Каса the token in a header). Our clients log method names only.
+        "httpx": {"level": "WARNING"},
+        "httpcore": {"level": "WARNING"},
     },
     "root": {"handlers": ["console"], "level": env("LOG_LEVEL", default="INFO")},
 }

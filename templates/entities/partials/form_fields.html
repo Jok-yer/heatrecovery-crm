@@ -1,0 +1,15 @@
+{% if form.non_field_errors %}
+<div class="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">{{ form.non_field_errors|join:" " }}</div>
+{% endif %}
+{% for field in form %}{% if field.name != "secret" and field.name != "clear_secret" %}
+<div>
+  {% if field.widget_type == "checkbox" %}
+  <label class="flex items-center text-sm">{{ field }} {{ field.label }}</label>
+  {% else %}
+  <label for="{{ field.id_for_label }}" class="block text-sm font-medium">{{ field.label }}</label>
+  {{ field }}
+  {% endif %}
+  {% if field.help_text %}<p class="mt-1 text-xs text-slate-500">{{ field.help_text }}</p>{% endif %}
+  {% for error in field.errors %}<p class="mt-1 text-sm text-red-700">{{ error }}</p>{% endfor %}
+</div>
+{% endif %}{% endfor %}
