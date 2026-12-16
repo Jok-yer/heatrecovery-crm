@@ -13,8 +13,8 @@ Python 3.12, Django 5.2, PostgreSQL 16, Celery + Redis (beat_schedule у `config
 - `config/` — налаштування (усе з змінних оточення через django-environ), Celery, URL.
 - `apps/core` — користувачі, ролі, журнал змін, `/healthz`, вхід/вихід, `core.logging.RedactFilter`.
 - `apps/entities` — юрособи, їхні каси й ключі НП (екрани `/settings/entities/`), правила призначення.
-- `apps/catalog` — товари, ціни, собівартість (імпорт YML).
-- `apps/orders` — клієнти, замовлення, статуси, оплати.
+- `apps/catalog` — категорії, бренди, товари, собівартість; імпорт YML-фіду (`feed.py` — парсер, `importer.py` — завантаження й upsert, `costs.py` — імпорт собівартості з .xlsx/.csv), налаштування фіду (`CatalogSettings`), історія імпортів (`ImportRun`).
+- `apps/orders` — клієнти (`Customer`, `phones.py`, `services.get_or_create_by_phone`); замовлення, статуси, оплати — Етап 3.
 - `apps/integrations/{novaposhta,vchasno_kasa,prom,rozetka,modx}` — інтеграції; спільні `errors.py`, `http.py`; методи API — `docs/integrations.md`.
 - `apps/reports` — звіти й контроль лімітів ФОП.
 - `templates/`, `static/` — шаблони та статика; `static/css/app.css` збирається Tailwind-ом і не комітиться.
@@ -74,6 +74,17 @@ Docker: `docker compose up --build`.
 - HTTP — через `apps/integrations/http.py` (тайм-аути, до 3 повторів лише для мережевих помилок і 5xx). Помилки — `IntegrationError` з українським `message` без секретів (тексти API — через `scrub()`), `raise ... from None`. Не логувати тіла й заголовки запитів.
 - Виклик API — лише в Celery-задачі; аргумент задачі — `pk` акаунта, не ключ. Результат перевірки — у полях `last_check_*` акаунта; UI опитує його через HTMX.
 - Тести інтеграцій — `respx` з payload-ами в `tests/fixtures/` (див. README там); реальних запитів до НП і Вчасно.Каса в тестах немає.
+
+## Каталог: імпорт фіду й собівартості
+
+- **Ключ upsert — `Product.external_id`** (id оферу у фіді). `sku` (`article`/`vendorCode`) **не унікальний** (у реальному фіді артикули повторюються): не використовувати його як ключ, збіг кількох товарів за артикулом — «неоднозначно», рядок пропускається й потрапляє до звіту.
+- **Парсер (`feed.py`)** — потоковий `defusedxml.iterparse` з забороненими сутностями й зовнішніми посиланнями; `<!DOCTYPE yml_catalog SYSTEM "shops.dtd">` дозволений (DTD не завантажується). Невідомі теги йдуть у `raw["extra"]`, `param` — у `raw["params"]`, описи — у `raw["description*"]` (HTML: показувати лише як текст через `Product.description_text`, ніколи не рендерити як HTML). Реальний фід: товари мають `article` (не `vendorCode`), `price_old`, `price_promo` (поле `promo_price`, логіка поки не застосовується), категорії плоскі з одинарними лапками й `rz_id`.
+- **Завантаження** — тільки `apps.integrations.http.download_to_file` (ті самі повтори, ліміт 200 МБ, загальний дедлайн). **Посилання на фід — секрет** (містить ключ): `CatalogSettings.feed_url` — `EncryptedTextField`, write-only форма, у `audit_sensitive_fields`; у логах, `ImportRun`, повідомленнях і аргументах задач — лише хост (`host_of`). Аргумент задачі — `pk` користувача.
+- **Імпорт — лише в Celery-задачі** `catalog.import_feed` (кнопка «Оновити каталог» + HTMX-опитування; beat раз на добу вночі, нічого не робить без `auto_import_enabled`). Консольна команда `import_feed [--file шлях.xml] [--no-deactivate]` викликає ту саму `run_feed_import`.
+- **Безпека даних:** спершу файл читається повністю (перевірка XML), і лише потім — запис у БД; пакетні upsert-и по 500 у транзакціях. Один імпорт одночасно — рядок `ImportRun(status=running)` із частковим унікальним індексом (мертвий запуск без активності 15 хв закривається). Товари яких немає у фіді → `active=False` (не видаляти) лише за повного успіху й якщо у фіді не менше 50% поточних активних; інакше — попередження без вимкнення.
+- **Журнал:** тільки `cost` і `active` (`Product.audit_fields`). Ціни й решта з фіду не журналюються: товари створюються `bulk_create`, оновлення — `bulk_update` лише по `Product.FEED_FIELDS` (`cost`/`active` там немає). Вимкнення/повернення товару — `save(update_fields=["active"])` в `audit_context(source=INTEGRATION)`. Собівартість — лише через `save()` у `audit_context(source=MANUAL, user=...)`.
+- **Собівартість приховується від менеджера** у view/queryset/шаблоні: `Product.objects.for_user(user)` відкладає поля `cost*`, параметри сортування за собівартістю/маржею без `view_cost` ігноруються. Нові списки/експорти товарів — тільки через `for_user`. Права: `manage_catalog` (власник), `import_cost` (власник, бухгалтер; правка потребує ще й `view_cost`), `manage_customers` (власник, менеджер).
+- **Клієнти:** телефон — лише нормалізований E.164 (`apps.orders.phones.normalize_phone`), унікальний; дедуплікація — `get_or_create_by_phone` (порожні ім'я/email доповнює, наявні не перезаписує). `Customer` свідомо не `AuditedModel`; телефони не логуємо, не додаємо в `__str__`/`__repr__`.
 
 ## Правила для Claude Code
 

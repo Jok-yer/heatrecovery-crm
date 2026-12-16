@@ -47,6 +47,9 @@ class Capability(StrEnum):
     VIEW_AUDIT_LOG = "view_audit_log"  # журнал змін
     VIEW_REPORTS = "view_reports"  # звіти продажів/маржі, ліміти ФОП
     ACCESS_ADMIN = "access_admin"  # Django admin
+    MANAGE_CATALOG = "manage_catalog"  # посилання на фід, імпорт каталогу
+    IMPORT_COST = "import_cost"  # завантаження й правка собівартості
+    MANAGE_CUSTOMERS = "manage_customers"  # створення й редагування клієнтів
 
 
 class UnknownCapabilityError(LookupError):
@@ -56,8 +59,10 @@ class UnknownCapabilityError(LookupError):
 ROLE_CAPABILITIES: Mapping[str, frozenset[Capability]] = MappingProxyType(
     {
         Role.OWNER: frozenset(Capability),
-        Role.ACCOUNTANT: frozenset({Capability.VIEW_COST, Capability.VIEW_REPORTS}),
-        Role.MANAGER: frozenset(),
+        Role.ACCOUNTANT: frozenset(
+            {Capability.VIEW_COST, Capability.VIEW_REPORTS, Capability.IMPORT_COST}
+        ),
+        Role.MANAGER: frozenset({Capability.MANAGE_CUSTOMERS}),
     }
 )
 

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE yml_catalog SYSTEM "shops.dtd">
+<yml_catalog date="2026-12-15 00:25">
+<shop>
+<name>Heatrecovery</name>
+<company>Heatrecovery shop</company>
+<url>https://example.invalid/</url>
+<currencies><currency id="UAH" rate="1"/></currencies>
+<categories>
+<category id='4640032' rz_id='4640032'>Автономные системы резервного питания</category>
+<category id='4640033' rz_id='4640033'>Рекуператоры</category>
+</categories>
+<offers>
+<offer id="1001" available="true">
+<name>Источник бесперебойного питания ARUNA 1000</name>
+<name_ua>Джерело безперебійного живлення ARUNA 1000</name_ua>
+<description><![CDATA[<p>Надійний ДБЖ&nbsp;для дому</p><ul><li>Синус</li></ul>]]></description>
+<description_ua><![CDATA[<p>Надійний ДБЖ&nbsp;для дому</p>]]></description_ua>
+<categoryId>4640032</categoryId>
+<article>037288/2</article>
+<vendor>ARUNA</vendor>
+<price>12 500,50</price>
+<price_old>14000</price_old>
+<price_promo>11900</price_promo>
+<currencyId>UAH</currencyId>
+<stock_quantity>5</stock_quantity>
+<picture>https://example.invalid/p/1.jpg</picture>
+<picture>https://example.invalid/p/2.jpg</picture>
+<url>https://example.invalid/aruna-1000</url>
+<param name="Гарантия">12 мес</param>
+<param name="Вес" unit="кг">8.5</param>
+<keywords>ДБЖ, ups</keywords>
+</offer>
+<offer id="1002" available="false">
+<name>Рекуператор Brink Flair 200</name>
+<description>&lt;p&gt;Опис&amp;nbsp;товару&lt;/p&gt;</description>
+<categoryId>4640033</categoryId>
+<article>037288/2</article>
+<vendor>Brink</vendor>
+<price>45000</price>
+<currencyId>UAH</currencyId>
+<stock_quantity>0</stock_quantity>
+<picture>https://example.invalid/p/3.jpg</picture>
+</offer>
+<offer id="1003" available="false">
+<name>Рекуператор Aerauliqa QR 150</name>
+<categoryId>4640033</categoryId>
+<article>QR-150</article>
+<vendor>aerauliqa</vendor>
+<price>30000.00</price>
+<currencyId>UAH</currencyId>
+<stock_quantity>0</stock_quantity>
+</offer>
+</offers>
+</shop>
+</yml_catalog>

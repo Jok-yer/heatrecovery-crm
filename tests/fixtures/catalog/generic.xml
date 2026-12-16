@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<yml_catalog date="2026-12-15 10:00">
+<shop>
+<categories>
+<category id="1">Вентиляція</category>
+<category id="2" parentId="1">Рекуператори</category>
+<category id="3" parentId="2">Настінні</category>
+</categories>
+<offers>
+<offer id="A1" available="true" group_id="G1">
+<name>Рекуператор Vents 1</name>
+<name_ua>Рекуператор Vents 1 (укр.)</name_ua>
+<price>1 234,56</price>
+<oldprice>1500.5</oldprice>
+<currencyId>UAH</currencyId>
+<categoryId>3</categoryId>
+<picture>https://example.invalid/a.jpg</picture>
+<picture>https://example.invalid/b.jpg</picture>
+<vendor>Vents</vendor>
+<vendorCode>V-1</vendorCode>
+<barcode>4820000000011</barcode>
+<description><![CDATA[Опис <b>товару</b> & більше]]></description>
+<quantity_in_stock>7</quantity_in_stock>
+<param name="Потужність" unit="Вт">120</param>
+<param name="Колір">білий</param>
+<weird_tag>x</weird_tag>
+</offer>
+<offer id="A2">
+<name>Рекуператор без артикула</name>
+<price>99,9</price>
+<categoryId>2</categoryId>
+<vendor>VENTS</vendor>
+<vendorCode></vendorCode>
+</offer>
+<offer id="A3" available="true">
+<typePrefix>Вентилятор</typePrefix>
+<vendor>Blauberg</vendor>
+<model>Iso 100</model>
+<price>2000</price>
+</offer>
+<offer id="BAD1" available="true">
+<name>Товар без ціни</name>
+</offer>
+<offer id="A1" available="true">
+<name>Дубль id</name>
+<price>1</price>
+</offer>
+</offers>
+</shop>
+</yml_catalog>

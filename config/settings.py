@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import environ
+from celery.schedules import crontab
 from django.core.exceptions import ImproperlyConfigured
 
 from apps.core.encryption import EncryptionKeyError, parse_fernet_keys
@@ -150,8 +151,15 @@ CELERY_TASK_ACKS_LATE = True
 CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
 # Keep Django's LOGGING (with RedactFilter) in worker/beat instead of Celery's own root handlers.
 CELERY_WORKER_HIJACK_ROOT_LOGGER = False
-# Periodic tasks are added by later stages (NP tracking, Prom/Rozetka polling).
-CELERY_BEAT_SCHEDULE: dict = {}
+# More periodic tasks come with later stages (NP tracking, Prom/Rozetka polling).
+CELERY_BEAT_SCHEDULE: dict = {
+    # Daily at night (Europe/Kyiv); does nothing unless the owner enabled auto-import.
+    "catalog-feed-import": {
+        "task": "catalog.import_feed",
+        "schedule": crontab(hour=3, minute=20),
+        "kwargs": {"auto": True},
+    },
+}
 
 # --- Logging ----------------------------------------------------------------
 LOGGING = {
