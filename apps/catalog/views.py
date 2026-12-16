@@ -10,6 +10,7 @@ The feed is downloaded only in a Celery task; the button enqueues it and the pag
 stored result via HTMX.
 """
 
+import logging
 from urllib.parse import urlencode
 
 from django.contrib import messages
@@ -57,6 +58,12 @@ COST_SORTS = {
     "margin": F("margin_amount").asc(nulls_last=True),
     "-margin": F("margin_amount").desc(nulls_last=True),
 }
+
+logger = logging.getLogger(__name__)
+
+QUEUE_DOWN_MESSAGE = (
+    "Черга фонових задач недоступна. Перевірте, що запущені worker і redis, і спробуйте ще раз."
+)
 
 
 def _descendant_ids(category: Category) -> list[int]:
@@ -218,7 +225,11 @@ def import_start(request):
     else:
         conf.record_import_state(ImportStatus.PENDING, "")
         # Only the user's primary key goes to the broker; the task reads the URL from the DB.
-        import_feed.delay(request.user.pk)
+        try:
+            import_feed.delay(request.user.pk)
+        except Exception:  # broker down or misconfigured: tell the owner instead of a silent 500
+            logger.exception("Could not enqueue the catalog import task")
+            conf.record_import_state(ImportStatus.ERROR, QUEUE_DOWN_MESSAGE)
     if request.headers.get("HX-Request"):
         conf.refresh_from_db()
         return render(request, "catalog/partials/import_panel.html", _import_context(request, conf))

@@ -396,3 +396,23 @@ def test_upload_without_file(client, owner):
     upload = SimpleUploadedFile("x.csv", b"name;color\na;b\n")
     html = client.post(reverse("catalog:cost_import"), {"file": upload}).content.decode()
     assert "Не знайдено колонок" in html
+
+
+def test_import_start_reports_unavailable_queue(client, owner, monkeypatch):
+    from apps.catalog import views
+    from apps.catalog.models import CatalogSettings
+
+    conf = CatalogSettings.load()
+    conf.set_feed_url("https://feeds.example.test/f?key=k")
+    conf.save()
+
+    def boom(*args, **kwargs):
+        raise ConnectionError("broker is down")
+
+    monkeypatch.setattr(views.import_feed, "delay", boom)
+    client.force_login(owner)
+    response = client.post("/catalog/settings/import/", HTTP_HX_REQUEST="true")
+    assert response.status_code == 200
+    assert "Черга фонових задач недоступна" in response.content.decode()
+    conf.refresh_from_db()
+    assert not conf.import_busy
