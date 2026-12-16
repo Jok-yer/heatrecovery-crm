@@ -35,7 +35,7 @@ COPY . .
 COPY --from=css /out/app.css static/css/app.css
 RUN chmod +x docker/entrypoint.sh \
     && SECRET_KEY=build DATABASE_URL=sqlite:////tmp/build.db REDIS_URL=redis://localhost:6379/0 \
-       FIELD_ENCRYPTION_KEY=build ALLOWED_HOSTS=localhost \
+       FIELD_ENCRYPTION_KEY="$(python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')" ALLOWED_HOSTS=localhost \
        python manage.py collectstatic --noinput \
     && chown -R app:app /app
 USER app
