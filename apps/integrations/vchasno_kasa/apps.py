@@ -1,4 +1,4 @@
-"""Placeholder integration app: filled in at Етап 5 (Вчасно.Каса)."""
+"""Вчасно.Каса: client (cloud API) and Celery tasks. Stage 1: status check; stage 5: receipts."""
 
 from django.apps import AppConfig
 

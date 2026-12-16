@@ -45,3 +45,18 @@ def check_audit_fields(app_configs=None, **kwargs):
         if issubclass(model, AuditedModel):
             errors.extend(check_model_audit_fields(model))
     return errors
+
+
+@checks.register(checks.Tags.security)
+def check_field_encryption_keys(app_configs=None, **kwargs):
+    """Second line of defence (settings already refuse to load): keys must be valid Fernet keys."""
+    from django.conf import settings
+
+    from .encryption import EncryptionKeyError, parse_fernet_keys
+
+    keys = getattr(settings, "FIELD_ENCRYPTION_KEYS", None)
+    try:
+        parse_fernet_keys(",".join(keys or ()))
+    except EncryptionKeyError as exc:
+        return [checks.Error(str(exc), id="core.E010")]
+    return []

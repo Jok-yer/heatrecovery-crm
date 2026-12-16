@@ -13,6 +13,9 @@
     <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
       <nav class="flex items-center gap-6">
         <a href="{% url 'dashboard' %}" class="font-semibold">Heatrecovery CRM</a>
+        {% if user|has_capability:"manage_legal_entities" %}
+        <a href="{% url 'entities:list' %}" class="text-sm text-slate-600 hover:text-slate-900">Юрособи</a>
+        {% endif %}
         {% if user|has_capability:"view_audit_log" %}
         <a href="{% url 'audit_log' %}" class="text-sm text-slate-600 hover:text-slate-900">Журнал змін</a>
         {% endif %}
@@ -28,6 +31,13 @@
   </header>
   {% endif %}
   <main class="mx-auto max-w-6xl px-4 py-8">
+    {% if messages %}
+    <ul class="mb-6 space-y-2">
+      {% for message in messages %}
+      <li class="rounded border px-3 py-2 text-sm {% if message.level_tag == 'error' %}border-red-200 bg-red-50 text-red-800{% else %}border-emerald-200 bg-emerald-50 text-emerald-800{% endif %}">{{ message }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
     {% block content %}{% endblock %}
   </main>
 </body>

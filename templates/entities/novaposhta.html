@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Нова пошта · {{ entity.name }}{% endblock %}
+{% block content %}
+{% include "entities/partials/account_page.html" with heading="Нова пошта" noun="ключ" saved=account.has_api_key updated_at=account.api_key_updated_at check_hint="Запитує список відправників кабінету (Counterparty.getCounterparties). Після перевірки відправника можна обрати зі списку." %}
+{% if account.sender_description %}<p class="mt-4 text-sm text-slate-600">Обраний відправник: {{ account.sender_description }}</p>{% endif %}
+{% endblock %}

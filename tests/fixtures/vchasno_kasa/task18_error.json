@@ -1,0 +1,14 @@
+{
+  "ver": 6,
+  "source": "test",
+  "device": "test-device",
+  "tag": "",
+  "dt": "20261216120000",
+  "res": 1020,
+  "res_action": 3,
+  "errortxt": "Каса не активна (скасована) в ДПС",
+  "error_extra": null,
+  "warnings": [],
+  "task": 18,
+  "info": {}
+}

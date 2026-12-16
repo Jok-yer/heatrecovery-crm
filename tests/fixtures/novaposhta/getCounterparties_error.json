@@ -1,0 +1,11 @@
+{
+  "success": false,
+  "data": [],
+  "errors": ["API key is invalid (synthetic test message)"],
+  "warnings": [],
+  "info": [],
+  "messageCodes": [],
+  "errorCodes": ["TEST0001"],
+  "warningCodes": [],
+  "infoCodes": []
+}
