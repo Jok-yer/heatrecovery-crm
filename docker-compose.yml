@@ -34,7 +34,7 @@ services:
     <<: *app
     command: ["celery", "-A", "config", "beat", "-l", "info", "-s", "/tmp/celerybeat-schedule"]
     healthcheck:
-      test: ["CMD-SHELL", "pgrep -f 'celery.*beat' > /dev/null || exit 1"]
+      test: ["CMD-SHELL", "tr '\\0' ' ' < /proc/1/cmdline | grep -q 'celery.*beat' || exit 1"]
       interval: 30s
       timeout: 5s
       retries: 3
